@@ -1,0 +1,7 @@
+# Build-time dependencies only
+node_modules/
+
+# Local caches and logs
+.npm-cache/
+*.log
+.DS_Store

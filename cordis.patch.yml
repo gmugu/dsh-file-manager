@@ -1,0 +1,7 @@
+# dsh-file-manager bundle patch
+#
+# Mounts the file-management actions for the native right-sidebar file tree as
+# one plugin row. The Host route lives under /file-manager/api.
+- insert:
+    - id: file-manager
+      name: 'dsh-file-manager'

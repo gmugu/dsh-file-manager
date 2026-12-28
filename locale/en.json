@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "File manager",
+    "description": "Adds Rename and Delete to right-sidebar file menus, and New folder, Rename, and Delete to folder menus. New folder is also offered on workspace-root directory menus. Deletion is permanent and confirmed in a dialog; actions only touch the Session's local workspace and are unavailable on remote execution hosts."
+  }
+}
