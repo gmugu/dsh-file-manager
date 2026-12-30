@@ -198,8 +198,8 @@ export function directoryMenuKinds(target, cwd) {
   if (!isWithinPath(cwd, target.path)) return []
   // The workspace root has no tree row, but its path label also carries this
   // generic directory target. Root Rename and Delete stay unavailable.
-  if (isSamePath(cwd, target.path)) return ['newFolder', 'newFile']
-  return ['newFolder', 'newFile', 'rename', 'delete']
+  if (isSamePath(cwd, target.path)) return ['newFile', 'newFolder']
+  return ['newFile', 'newFolder', 'rename', 'delete']
 }
 
 const ERROR_KEYS = {

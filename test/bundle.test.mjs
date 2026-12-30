@@ -116,10 +116,10 @@ test('the built client bundle applies and registers its menus and slots', async 
   assert.deepEqual(fileContribution.resolve({ ...fileTarget, path: '/work/other/a.txt' }, new AbortController().signal), [])
 
   const root = directoryContribution.resolve({ sessionId: 'session-1', path: '/work/proj' }, new AbortController().signal)
-  assert.deepEqual(root.map(action => action.id), ['newFolder', 'newFile'])
-  assert.equal(root[1].icon.key, 'file-manager.newFile')
+  assert.deepEqual(root.map(action => action.id), ['newFile', 'newFolder'])
+  assert.equal(root[0].icon.key, 'file-manager.newFile')
   const child = directoryContribution.resolve({ sessionId: 'session-1', path: '/work/proj/sub' }, new AbortController().signal)
-  assert.deepEqual(child.map(action => action.id), ['newFolder', 'newFile', 'rename', 'delete'])
+  assert.deepEqual(child.map(action => action.id), ['newFile', 'newFolder', 'rename', 'delete'])
   assert.deepEqual(directoryContribution.resolve({ sessionId: 'session-1', path: '/work/other' }, new AbortController().signal), [])
 
   const slotIds = slots.map(entry => entry.options.name)

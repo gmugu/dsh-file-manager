@@ -55,10 +55,10 @@ test('file menu applies only to a right-sidebar file inside the workspace', () =
   assert.deepEqual(fileMenuKinds({ sessionId: 's', path: '/work/proj/a.txt', paneId: 'p' }, undefined), [])
 })
 
-test('directory menu offers New folder and New file at the workspace root and skips outside paths', () => {
+test('directory menu offers New file and New folder at the workspace root and skips outside paths', () => {
   const cwd = '/work/proj'
-  assert.deepEqual(directoryMenuKinds({ sessionId: 's', path: '/work/proj' }, cwd), ['newFolder', 'newFile'])
-  assert.deepEqual(directoryMenuKinds({ sessionId: 's', path: '/work/proj/sub' }, cwd), ['newFolder', 'newFile', 'rename', 'delete'])
+  assert.deepEqual(directoryMenuKinds({ sessionId: 's', path: '/work/proj' }, cwd), ['newFile', 'newFolder'])
+  assert.deepEqual(directoryMenuKinds({ sessionId: 's', path: '/work/proj/sub' }, cwd), ['newFile', 'newFolder', 'rename', 'delete'])
   assert.deepEqual(directoryMenuKinds({ sessionId: 's', path: '/work/other' }, cwd), [])
   assert.deepEqual(directoryMenuKinds({ sessionId: 's', path: '/work/proj' }, undefined), [])
 })
