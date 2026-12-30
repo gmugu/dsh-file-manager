@@ -10,7 +10,7 @@ import { lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { API_PREFIX, apply, createApiHandler, sessionWorkspaceOf } from '../lib/index.js'
-import { createDirectory, isWithin, removeEntry, renameEntry, validateName } from '../lib/operations.js'
+import { createDirectory, createFile, isWithin, removeEntry, renameEntry, validateName } from '../lib/operations.js'
 
 const temporary = []
 async function makeDirectory(prefix = 'dsh-file-manager-') {
@@ -91,8 +91,10 @@ test('an intermediate symlink resolving outside the workspace is refused', async
 
   await assert.rejects(() => removeEntry(workspace, join(workspace, 'link', 'x.txt')), error => error.code === 'forbidden')
   await assert.rejects(() => createDirectory(workspace, join(workspace, 'link'), 'created'), error => error.code === 'forbidden')
+  await assert.rejects(() => createFile(workspace, join(workspace, 'link'), 'created.txt'), error => error.code === 'forbidden')
   assert.equal(await readFile(join(outside, 'x.txt'), 'utf8'), 'x')
   assert.equal(await exists(join(outside, 'created')), false)
+  assert.equal(await exists(join(outside, 'created.txt')), false)
 })
 
 test('renameEntry moves files and directories and refuses collisions', async () => {
@@ -137,6 +139,27 @@ test('createDirectory creates only below an existing workspace directory', async
 
   await writeFile(join(workspace, 'file.txt'), 'x')
   await assert.rejects(() => createDirectory(workspace, join(workspace, 'file.txt'), 'x'), error => error.code === 'bad-request')
+})
+
+test('createFile creates an empty file without overwriting existing entries', async () => {
+  const workspace = await makeDirectory()
+  const created = await createFile(workspace, workspace, 'empty.txt')
+  assert.equal(basename(created.path), 'empty.txt')
+  const info = await lstat(join(workspace, 'empty.txt'))
+  assert.equal(info.isFile(), true)
+  assert.equal(info.size, 0)
+
+  await assert.rejects(() => createFile(workspace, workspace, 'empty.txt'), error => error.code === 'conflict')
+  await assert.rejects(() => createFile(workspace, join(workspace, 'missing'), 'x.txt'), error => error.code === 'not-found')
+
+  await writeFile(join(workspace, 'kept.txt'), 'keep me')
+  await assert.rejects(() => createFile(workspace, workspace, 'kept.txt'), error => error.code === 'conflict')
+  assert.equal(await readFile(join(workspace, 'kept.txt'), 'utf8'), 'keep me')
+  await assert.rejects(() => createFile(workspace, join(workspace, 'kept.txt'), 'x.txt'), error => error.code === 'bad-request')
+
+  for (const name of ['', '.', '..', 'x/y', 'x\\y']) {
+    await assert.rejects(() => createFile(workspace, workspace, name), error => error.code === 'bad-request', name)
+  }
 })
 
 test('sessionWorkspaceOf prefers workingDirectory and rejects remote hosts', () => {
@@ -209,7 +232,7 @@ async function post(ctx, method, payload, extra = {}) {
   }))
 }
 
-test('the API performs rename, mkdir, and remove inside the Session workspace', async () => {
+test('the API performs rename, mkdir, createFile, and remove inside the Session workspace', async () => {
   const workspace = await makeDirectory()
   await writeFile(join(workspace, 'a.txt'), 'a')
   const ctx = makeCtx(workspace)
@@ -223,6 +246,11 @@ test('the API performs rename, mkdir, and remove inside the Session workspace', 
   assert.equal(created.status, 200)
   assert.equal(created.json.ok, true)
   assert.equal(await exists(join(workspace, 'folder')), true)
+
+  const createdFile = await post(ctx, 'fs.createFile', { sessionId: 's', path: workspace, name: 'empty.txt' })
+  assert.equal(createdFile.status, 200)
+  assert.equal(createdFile.json.ok, true)
+  assert.equal(await readFile(join(workspace, 'empty.txt'), 'utf8'), '')
 
   const removed = await post(ctx, 'fs.remove', { sessionId: 's', path: join(workspace, 'b.txt') })
   assert.equal(removed.status, 200)

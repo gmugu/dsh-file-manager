@@ -92,4 +92,11 @@ export const api = {
    * @param name - new folder name.
    */
   mkdir: (sessionId, path, name) => call('fs.mkdir', { sessionId, path, name }),
+  /**
+   * Create an empty file inside an existing directory.
+   * @param sessionId - owning Session identity.
+   * @param path - parent directory path.
+   * @param name - new file name.
+   */
+  createFile: (sessionId, path, name) => call('fs.createFile', { sessionId, path, name }),
 }

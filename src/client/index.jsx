@@ -5,7 +5,7 @@
  * to folder menus, and opens a dialog for each operation.
  */
 import { FileManagerDialog } from './Dialog.jsx'
-import { DeleteIcon, NewFolderIcon, RenameIcon } from './icons.jsx'
+import { DeleteIcon, NewFileIcon, NewFolderIcon, RenameIcon } from './icons.jsx'
 import { en, NS, zh } from './locales.js'
 import { dialogStore } from './dialog-store.js'
 import { baseName, directoryMenuKinds, fileMenuKinds, sessionDirectory } from './logic.js'
@@ -32,13 +32,13 @@ export function apply(ctx) {
   }, 'file-manager: styles')
 
   const openOperation = (type, target, kind) => {
-    if (type === 'newFolder') {
+    if (type === 'newFolder' || type === 'newFile') {
       dialogStore.open({
         type,
         sessionId: target.sessionId,
         path: target.path,
-        name: t('defaultFolderName'),
-        kind,
+        name: t(type === 'newFolder' ? 'defaultFolderName' : 'defaultFileName'),
+        kind: type === 'newFile' ? 'file' : kind,
       })
       return
     }
@@ -86,6 +86,7 @@ export function apply(ctx) {
     yield ctx.slots.register({ name: 'contextMenu.icon', key: 'file-manager.rename' }, RenameIcon)
     yield ctx.slots.register({ name: 'contextMenu.icon', key: 'file-manager.delete' }, DeleteIcon)
     yield ctx.slots.register({ name: 'contextMenu.icon', key: 'file-manager.newFolder' }, NewFolderIcon)
+    yield ctx.slots.register({ name: 'contextMenu.icon', key: 'file-manager.newFile' }, NewFileIcon)
   })
 
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({

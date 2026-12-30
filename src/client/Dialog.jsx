@@ -75,10 +75,14 @@ function DialogBody({ dialog, t, notify }) {
   const name = dialog.name ?? baseName(dialog.path)
   const title = isDelete
     ? t(dialog.kind === 'directory' ? 'dialog.deleteDirectoryTitle' : 'dialog.deleteFileTitle')
-    : t(type === 'rename' ? 'dialog.renameTitle' : 'dialog.newFolderTitle')
+    : t(type === 'rename'
+      ? 'dialog.renameTitle'
+      : type === 'newFolder' ? 'dialog.newFolderTitle' : 'dialog.newFileTitle')
   const description = isDelete
     ? t(dialog.kind === 'directory' ? 'dialog.deleteDirectoryDescription' : 'dialog.deleteFileDescription', { name })
-    : t(type === 'rename' ? 'dialog.renameDescription' : 'dialog.newFolderDescription')
+    : t(type === 'rename'
+      ? 'dialog.renameDescription'
+      : type === 'newFolder' ? 'dialog.newFolderDescription' : 'dialog.newFileDescription')
   const confirmLabel = isDelete
     ? t('dialog.confirmDelete')
     : t(type === 'rename' ? 'dialog.confirmRename' : 'dialog.confirmCreate')
@@ -204,10 +208,15 @@ function DialogBody({ dialog, t, notify }) {
     try {
       if (type === 'rename') await api.rename(dialog.sessionId, dialog.path, value)
       else if (type === 'newFolder') await api.mkdir(dialog.sessionId, dialog.path, value)
+      else if (type === 'newFile') await api.createFile(dialog.sessionId, dialog.path, value)
       else await api.remove(dialog.sessionId, dialog.path)
       dialogStore.close(dialog.id)
       const changedName = type === 'delete' ? name : value
-      notify(t(type === 'rename' ? 'success.renamed' : type === 'newFolder' ? 'success.folderCreated' : 'success.deleted', { name: changedName }), true)
+      notify(t(type === 'rename'
+        ? 'success.renamed'
+        : type === 'newFolder'
+          ? 'success.folderCreated'
+          : type === 'newFile' ? 'success.fileCreated' : 'success.deleted', { name: changedName }), true)
     } catch (reason) {
       setPending(false)
       setError({ kind: errorKind(reason), text: errorLine(t, reason) })

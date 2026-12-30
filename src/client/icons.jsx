@@ -46,6 +46,17 @@ export function NewFolderIcon() {
   )
 }
 
+/** Empty file with a plus for New file. */
+export function NewFileIcon() {
+  return (
+    <svg {...shared} width="16" height="16">
+      <path d="M4.2 2.5h4.4l2.9 2.9v8.1H4.2V2.5Z" />
+      <path d="M8.6 2.5v3h2.9" />
+      <path d="M8 7.5v3.1M6.45 9.05h3.1" />
+    </svg>
+  )
+}
+
 /** Close glyph for the dialog header. */
 export function CloseIcon() {
   return (

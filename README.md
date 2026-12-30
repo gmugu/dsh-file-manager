@@ -5,14 +5,14 @@ File-management actions for the native right-sidebar file tree of DeepSeek Harne
 ## What it adds
 
 - **File menu:** Rename and Delete.
-- **Folder menu:** New folder, Rename, and Delete for folders inside the Session workspace. The workspace root offers only New folder; Rename and Delete are hidden there.
-- All destructive operations use a confirmation dialog; rename and new folder use a name dialog. Successful operations are confirmed by a toast, and the normal file tree refreshes from its existing directory watches.
+- **Folder menu:** New file, New folder, Rename, and Delete for folders inside the Session workspace. The workspace root offers New file and New folder; Rename and Delete are hidden there. New file creates an empty file.
+- All destructive operations use a confirmation dialog; creating an entry and rename use a name dialog. Successful operations are confirmed by a toast, and the normal file tree refreshes from its existing directory watches.
 
-The file actions appear for right-sidebar file rows, search results, and the path label in a file preview. Chat file links, tool rows, and deliverables use the same `file` menu target without a pane identity and are left unchanged. Because the directory menu target carries no source marker, a folder inside the workspace may also show these entries (and the workspace root may show New folder) where another view offers the same `directory` target.
+The file actions appear for right-sidebar file rows, search results, and the path label in a file preview. Chat file links, tool rows, and deliverables use the same `file` menu target without a pane identity and are left unchanged. Because the directory menu target carries no source marker, a folder inside the workspace may also show these entries (and the workspace root may show New file and New folder) where another view offers the same `directory` target.
 
-## New folder at the workspace root
+## New file and folder at the workspace root
 
-The native tree has no row for the root itself. Root folders can be created from the directory menu of a workspace-root path (for example the Files page's root path label or the Session project row). To create a folder beside a preview when the navigator is open, switch to the Files page first and use its root path menu. Root rename and delete are intentionally not offered: the root path can also be opened from other directory menus, and modifying or deleting the workspace root itself is refused by the Host.
+The native tree has no row for the root itself. Root files and folders can be created from the directory menu of a workspace-root path (for example the Files page's root path label or the Session project row). To create an entry beside a preview when the navigator is open, switch to the Files page first and use its root path menu. Root rename and delete are intentionally not offered: the root path can also be opened from other directory menus, and modifying or deleting the workspace root itself is refused by the Host.
 
 ## Safety and limitations
 
@@ -43,6 +43,7 @@ Install the absolute package directory with the `plugin_manager` tool (`install_
 | `fs.remove` | `{ sessionId, path }` | `{ path }` |
 | `fs.rename` | `{ sessionId, path, newName }` | `{ path, newPath }` |
 | `fs.mkdir` | `{ sessionId, path, name }` | `{ path }` |
+| `fs.createFile` | `{ sessionId, path, name }` | `{ path }` |
 
 The Host resolves the Session's effective working directory, confines the operation to it, and returns `{ ok: true, value }` or `{ ok: false, error: { code, message } }`. Error codes are `bad-request`, `not-found`, `forbidden`, `permission-denied`, `conflict`, `unsupported-host`, `method-error`, `unknown-method`, `fs-error`, and `internal`.
 

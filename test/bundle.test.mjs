@@ -116,16 +116,17 @@ test('the built client bundle applies and registers its menus and slots', async 
   assert.deepEqual(fileContribution.resolve({ ...fileTarget, path: '/work/other/a.txt' }, new AbortController().signal), [])
 
   const root = directoryContribution.resolve({ sessionId: 'session-1', path: '/work/proj' }, new AbortController().signal)
-  assert.deepEqual(root.map(action => action.id), ['newFolder'])
+  assert.deepEqual(root.map(action => action.id), ['newFolder', 'newFile'])
+  assert.equal(root[1].icon.key, 'file-manager.newFile')
   const child = directoryContribution.resolve({ sessionId: 'session-1', path: '/work/proj/sub' }, new AbortController().signal)
-  assert.deepEqual(child.map(action => action.id), ['newFolder', 'rename', 'delete'])
+  assert.deepEqual(child.map(action => action.id), ['newFolder', 'newFile', 'rename', 'delete'])
   assert.deepEqual(directoryContribution.resolve({ sessionId: 'session-1', path: '/work/other' }, new AbortController().signal), [])
 
   const slotIds = slots.map(entry => entry.options.name)
   assert.equal(slotIds.includes('shell.overlay'), true)
   assert.equal(slots.find(entry => entry.options.name === 'shell.overlay').options.id, 'file-manager.dialog')
   assert.equal(slotIds.includes('sidebar.right.tab.files.actions'), false)
-  for (const key of ['file-manager.rename', 'file-manager.delete', 'file-manager.newFolder']) {
+  for (const key of ['file-manager.rename', 'file-manager.delete', 'file-manager.newFolder', 'file-manager.newFile']) {
     assert.equal(slots.some(entry => entry.options.name === 'contextMenu.icon' && entry.options.key === key), true, key)
   }
 })
